@@ -295,11 +295,6 @@ function Index(): ReactNode {
         </div>
       </section>
 
-      <footer className="relative overflow-hidden border-t border-border py-16 text-center">
-        <div className="absolute bottom-6 h-1 w-24 rounded-full bg-primary shadow-[0_0_20px] shadow-primary animate-drift" />
-        <p className="font-display text-2xl font-bold">Light Chasing Robocar</p>
-        <p className="mt-2 text-sm text-muted-foreground">An Arduino UNO R3 mini project</p>
-      </footer>
     </main>
   );
 }
