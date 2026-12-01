@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { initialFrame, sensorStrength, stepFrame, TRACK } from "@/lib/robocar-game";
+import { initialFrame, sensorStrength, stepFrame, trackAngle, trackY } from "@/lib/robocar-game";
 
 describe("Robocar game", () => {
-  it("moves right toward the flashlight without changing its lane", () => {
-    const result = stepFrame({ ...initialFrame(), status: "running" }, { x: 220, y: TRACK.laneY, active: true }, true, 0.04);
+  it("moves right toward the flashlight along the curved lane", () => {
+    const result = stepFrame({ ...initialFrame(), status: "running" }, { x: 220, y: trackY(220), active: true }, true, 0.04);
     expect(result.x).toBeGreaterThan(85);
-    expect(TRACK.laneY).toBe(250);
+    expect(trackY(result.x)).toBeGreaterThan(250);
+  });
+  it("curves in both directions and aligns the car with the road", () => {
+    expect(trackY(291.25)).toBeCloseTo(315);
+    expect(trackY(703.75)).toBeCloseTo(185);
+    expect(trackAngle(291.25)).toBeCloseTo(0);
+    expect(trackY(910)).toBeCloseTo(250);
   });
   it("moves left toward the flashlight", () => {
     const result = stepFrame({ ...initialFrame(), x: 220, status: "running" }, { x: 80, y: 250, active: true }, true, 0.04);

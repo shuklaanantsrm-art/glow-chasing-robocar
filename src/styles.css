@@ -168,6 +168,13 @@ html { scroll-behavior: smooth; }
 .track-base { fill: var(--game-surface); }
 .track-grid-line { stroke: var(--accent); stroke-opacity: .075; }
 .track-lane { fill: var(--game-lane); }
+.track-neon.curved-track-border { fill: none; stroke-width: 116; stroke-linejoin: round; }
+.curved-track-lane { fill: none; stroke: var(--game-lane); stroke-width: 112; stroke-linejoin: round; }
+.confetti-color-0 { fill: var(--primary); }
+.confetti-color-1 { fill: var(--accent); }
+.confetti-color-2 { fill: var(--destructive); }
+.confetti-color-3 { fill: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .finish-confetti { display: none; } }
 .track-neon { stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 4px var(--accent)); }
 .track-center { stroke: var(--foreground); stroke-opacity: .12; }
 .track-label { fill: var(--muted-foreground); font: 12px ui-monospace, monospace; }

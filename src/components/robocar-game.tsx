@@ -3,12 +3,12 @@ import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { Flag, Pause, Play, Power, RotateCcw, Zap } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { GATES, gateY, initialFrame, sensorStrength, stepFrame, TRACK } from "@/lib/robocar-game";
+import { GATES, gateY, initialFrame, sensorStrength, stepFrame, TRACK, TRACK_PATH, trackAngle, trackY } from "@/lib/robocar-game";
 import type { Light } from "@/lib/robocar-game";
 
 function Robot({ x, moving, left, right }: { x: number; moving: boolean; left: number; right: number }): ReactNode {
   return (
-    <g transform={`translate(${String(x)}, ${String(TRACK.laneY)})`} className={moving ? "robot moving" : "robot"}>
+    <g transform={`translate(${String(x)}, ${String(trackY(x))}) rotate(${String(trackAngle(x) * 180 / Math.PI)})`} className={moving ? "robot moving" : "robot"}>
       <ellipse cy="43" rx="64" ry="12" className="robot-shadow" />
       {[-34, 34].flatMap((wheelX) => [-35, 35].map((wheelY) => (
         <g key={`${String(wheelX)}-${String(wheelY)}`} transform={`translate(${String(wheelX)}, ${String(wheelY)})`}>
@@ -40,6 +40,28 @@ function Robot({ x, moving, left, right }: { x: number; moving: boolean; left: n
 
 function Sensor({ label, strength }: { label: string; strength: number }): ReactNode {
   return <div className="game-sensor"><div className="flex items-center justify-between gap-4 text-xs"><span>{label}</span><span className="font-mono text-accent">{Math.round(strength * 100)}%</span></div><meter min="0" max="1" value={strength} aria-label={label} /></div>;
+}
+
+function FinishConfetti(): ReactNode {
+  const confettiRef = useRef<SVGGElement>(null);
+  useEffect(() => {
+    const animations = confettiRef.current?.querySelectorAll<SVGAnimationElement>("animateMotion, animateTransform, animate");
+    animations?.forEach((animation) => { animation.beginElement(); });
+  }, []);
+  return <g ref={confettiRef} className="finish-confetti" aria-hidden="true" pointerEvents="none">
+    {Array.from({ length: 84 }, (_, i) => {
+      const originX = i % 2 === 0 ? 80 : 920;
+      const endX = 70 + (i * 137) % 860;
+      const peakY = -60 - (i * 31) % 180;
+      return <g key={i} className={`confetti-color-${String(i % 4)}`}>
+        <animateMotion path={`M${String(originX)} 400 Q${String((originX + endX) / 2)} ${String(peakY)} ${String(endX)} 500`} dur={`${String(2.2 + (i % 8) * 0.15)}s`} begin="indefinite" fill="freeze" />
+        <rect x="-4" y="-2" width="8" height="5" rx="1">
+          <animateTransform attributeName="transform" type="rotate" from="0" to={String((i % 2 === 0 ? 1 : -1) * 1080)} begin="indefinite" dur="3s" fill="freeze" />
+          <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.8;1" begin="indefinite" dur="3.6s" fill="freeze" />
+        </rect>
+      </g>;
+    })}
+  </g>;
 }
 
 export function RobocarGame(): ReactNode {
@@ -74,7 +96,10 @@ export function RobocarGame(): ReactNode {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       const movement = event.key === "ArrowLeft" ? -40 : 40;
-      setLight((current) => ({ x: Math.max(0, Math.min(1000, current.x + movement)), y: 250, active: true }));
+      setLight((current) => {
+        const x = Math.max(0, Math.min(1000, current.x + movement));
+        return { x, y: trackY(x), active: true };
+      });
     }
   };
   const start = (): void => {
@@ -119,15 +144,16 @@ export function RobocarGame(): ReactNode {
             <radialGradient id="flashlight-glow"><stop className="flashlight-core" offset="0" stopOpacity=".5" /><stop className="flashlight-core" offset=".35" stopOpacity=".16" /><stop className="flashlight-core" offset="1" stopOpacity="0" /></radialGradient>
           </defs>
           <rect width="1000" height="460" className="track-base" /><rect width="1000" height="460" fill="url(#track-grid)" />
-          <rect x="30" y="194" width="940" height="112" rx="6" className="track-lane" />
-          <path d="M30 194H970 M30 306H970" className="track-neon" />
-          <path d="M35 250H965" className="track-center" strokeDasharray="12 18" />
+          <path d={TRACK_PATH} className="track-neon curved-track-border" />
+          <path d={TRACK_PATH} className="track-lane curved-track-lane" />
+          <path d={TRACK_PATH} className="track-center" fill="none" strokeDasharray="12 18" />
           <text x="40" y="365" className="track-label">START</text><text x="875" y="365" className="track-label">FINISH</text>
-          <rect x="910" y="194" width="40" height="112" fill="url(#finish-checks)" opacity=".65" />
-          {GATES.map((gate, i) => <g key={gate.x}><path d={`M${String(gate.x)} 60V340`} className="gate-rail" /><text x={gate.x} y="400" textAnchor="middle" className="track-label">GATE 0{i + 1}</text><g transform={`translate(${String(gate.x)}, ${String(gateY(frame.elapsed, gate.phase))})`}><rect x="-14" y="-55" width="28" height="110" rx="4" className="gate-body" /><path d="M-10 -42L10 -22 M-10 -12L10 8 M-10 18L10 38" className="gate-stripes" /></g></g>)}
+          <g transform={`translate(910, ${String(trackY(910))}) rotate(${String(trackAngle(910) * 180 / Math.PI)})`}><rect x="0" y="-55" width="30" height="110" fill="url(#finish-checks)" opacity=".65" /></g>
+          {GATES.map((gate, i) => <g key={gate.x}><path d={`M${String(gate.x)} ${String(trackY(gate.x) - 230)}V${String(trackY(gate.x) + 75)}`} className="gate-rail" /><text x={gate.x} y="425" textAnchor="middle" className="track-label">GATE 0{i + 1}</text><g transform={`translate(${String(gate.x)}, ${String(gateY(frame.elapsed, gate.phase, gate.x))})`}><rect x="-14" y="-55" width="28" height="110" rx="4" className="gate-body" /><path d="M-10 -42L10 -22 M-10 -12L10 8 M-10 18L10 38" className="gate-stripes" /></g></g>)}
           {light.active && powered ? <g pointerEvents="none"><circle cx={light.x} cy={light.y} r="260" fill="url(#flashlight-glow)" /><circle cx={light.x} cy={light.y} r="10" className="flashlight-ring" /><path d={`M${String(light.x - 17)} ${String(light.y)}h8 M${String(light.x + 9)} ${String(light.y)}h8 M${String(light.x)} ${String(light.y - 17)}v8 M${String(light.x)} ${String(light.y + 9)}v8`} className="flashlight-ring" /></g> : null}
           <Robot x={frame.x} moving={moving} left={left} right={right} />
           {frame.status === "won" || frame.status === "crashed" ? <g><rect x="280" y="54" width="440" height="70" className="track-base" /><text x="500" y="100" textAnchor="middle" className="game-result">{frame.status === "won" ? "FINISH LINE REACHED" : "OBSTACLE CONTACT"}</text></g> : null}
+          {frame.status === "won" ? <FinishConfetti /> : null}
         </svg>
         <div className="game-dashboard">
           <div className="grid grid-cols-2 gap-6"><Sensor label="LEFT LDR · A0" strength={left} /><Sensor label="RIGHT LDR · A1" strength={right} /></div>
