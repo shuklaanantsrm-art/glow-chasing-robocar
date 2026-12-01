@@ -5,7 +5,10 @@ import type { CSSProperties, ReactNode } from "react";
 import car1 from "@/assets/car1.jpg.asset.json";
 import car2 from "@/assets/car2.jpg.asset.json";
 import car3 from "@/assets/car3.jpg.asset.json";
-import car4 from "@/assets/car4.jpg.asset.json";
+import gallery1 from "@/assets/robocar-gallery-1.webp.asset.json";
+import gallery2 from "@/assets/robocar-gallery-2.webp.asset.json";
+import gallery3 from "@/assets/robocar-gallery-3.webp.asset.json";
+import gallery4 from "@/assets/robocar-gallery-4.webp.asset.json";
 import { useScrollY } from "@/hooks/use-scroll-y";
 
 export const Route = createFileRoute("/")({
@@ -17,6 +20,10 @@ export const Route = createFileRoute("/")({
         content:
           "A four-wheel Arduino UNO R3 robot car that senses light with LDR modules and drives towards it.",
       },
+      { property: "og:title", content: "Light Chasing Robocar — Arduino UNO R3 Project" },
+      { property: "og:description", content: "Explore an Arduino UNO R3 light-following robocar, its components, sketch and project gallery." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -282,7 +289,7 @@ function Index(): ReactNode {
       <section className="mx-auto max-w-6xl px-6 pb-28">
         <h2 className="font-display text-4xl font-bold md:text-5xl">Gallery</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[car1, car2, car3, car4].map((c, i) => (
+          {[gallery1, gallery2, gallery3, gallery4].map((c, i) => (
             <img key={c.url} src={c.url} alt={`Light chasing robocar view ${String(i + 1)}`} loading="lazy" className="aspect-[3/4] w-full rounded-2xl object-cover transition hover:scale-[1.03]" />
           ))}
         </div>
