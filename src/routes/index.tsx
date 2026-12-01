@@ -9,6 +9,7 @@ import gallery2 from "@/assets/robocar-gallery-2.webp.asset.json";
 import gallery3 from "@/assets/robocar-gallery-3.webp.asset.json";
 import gallery4 from "@/assets/robocar-gallery-4.webp.asset.json";
 import networkBg from "@/assets/robocar-network-bg.webp.asset.json";
+import { RobocarGame } from "@/components/robocar-game";
 import { useScrollY } from "@/hooks/use-scroll-y";
 
 export const Route = createFileRoute("/")({
@@ -295,6 +296,7 @@ function Index(): ReactNode {
         </div>
       </section>
 
+      <RobocarGame />
     </main>
   );
 }

@@ -31,6 +31,8 @@ use the editor.
 
 ## Linting
 
+- Keep the robocar game client-side with isolated, testable motion and sensor logic; use Matter.js for obstacle collision geometry and SVG for the gallery-inspired car.
+
 The `lint` script runs ESLint, then Oxlint with the strict rule set in
 `tools/oxlint/strict.ts`, which `oxlint.config.ts` loads. Run it after
 changing code and fix each finding in the code: do not disable a rule, add an
