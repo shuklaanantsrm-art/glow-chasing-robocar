@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 import car1 from "@/assets/car1.jpg.asset.json";
@@ -10,6 +11,7 @@ import gallery3 from "@/assets/robocar-gallery-3.webp.asset.json";
 import gallery4 from "@/assets/robocar-gallery-4.webp.asset.json";
 import networkBg from "@/assets/robocar-network-bg.webp.asset.json";
 import { RobocarGame } from "@/components/robocar-game";
+import { Button } from "@/components/ui/button";
 import { useScrollY } from "@/hooks/use-scroll-y";
 
 export const Route = createFileRoute("/")({
@@ -237,6 +239,7 @@ void stopMotors() {
 }`;
 
 function Index(): ReactNode {
+  const [codeExpanded, setCodeExpanded] = useState(false);
   return (
     <main className="overflow-x-hidden bg-background text-foreground">
       <Hero />
@@ -282,9 +285,13 @@ function Index(): ReactNode {
         <p className="text-sm tracking-widest text-accent uppercase">The code</p>
         <h2 className="mt-2 font-display text-4xl font-bold md:text-5xl">Arduino sketch</h2>
         <p className="mt-4 max-w-2xl text-muted-foreground">A simple sketch: read both sensors, compare, and steer. Adjust the threshold to match your room's lighting.</p>
-        <pre className="mt-10 overflow-x-auto rounded-2xl border border-border bg-hill-near p-6 text-sm leading-relaxed text-accent">
-          <code>{CODE}</code>
+        <pre id="arduino-sketch" className="mt-10 overflow-x-auto rounded-2xl border border-border bg-hill-near p-6 text-sm leading-relaxed text-accent">
+          <code>{codeExpanded ? CODE : `${CODE.split("\n").slice(0, 16).join("\n")}\n…`}</code>
         </pre>
+        <Button className="mt-4" variant="outline" aria-expanded={codeExpanded} aria-controls="arduino-sketch" onClick={() => { setCodeExpanded((current) => !current); }}>
+          {codeExpanded ? <ChevronUp /> : <ChevronDown />}
+          {codeExpanded ? "Read less" : "Read more"}
+        </Button>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-28">
