@@ -4,11 +4,11 @@ import type { CSSProperties, ReactNode } from "react";
 
 import car1 from "@/assets/car1.jpg.asset.json";
 import car2 from "@/assets/car2.jpg.asset.json";
-import circuitBg from "@/assets/robocar-circuit-bg.webp.asset.json";
 import gallery1 from "@/assets/robocar-gallery-1.webp.asset.json";
 import gallery2 from "@/assets/robocar-gallery-2.webp.asset.json";
 import gallery3 from "@/assets/robocar-gallery-3.webp.asset.json";
 import gallery4 from "@/assets/robocar-gallery-4.webp.asset.json";
+import networkBg from "@/assets/robocar-network-bg.webp.asset.json";
 import { useScrollY } from "@/hooks/use-scroll-y";
 
 export const Route = createFileRoute("/")({
@@ -260,7 +260,7 @@ function Index(): ReactNode {
         <p className="text-sm tracking-widest text-accent uppercase">Components</p>
         <h2 className="mt-2 font-display text-4xl font-bold md:text-5xl">What's inside</h2>
         <div className="mt-14 grid gap-10 md:grid-cols-[1fr_1fr] md:items-center">
-          <img src={circuitBg.url} alt="Light chasing robocar on a dark circuit-board background" loading="lazy" className="aspect-[3/4] w-full rounded-3xl object-cover shadow-2xl shadow-primary/10" />
+          <img src={networkBg.url} alt="Light chasing robocar on a glowing navy network background" loading="lazy" className="aspect-[3/4] w-full rounded-3xl object-cover shadow-2xl shadow-primary/10" />
           <ul className="space-y-4">
             {PARTS.map((p) => (
               <li key={p.name} className="flex gap-4 rounded-xl border border-border bg-card/60 p-4">
