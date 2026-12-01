@@ -119,28 +119,113 @@ const STEPS = [
   { t: "Drive", d: "Commands go to the L298N, which spins the motors. No light → the car stops." },
 ];
 
-const CODE = `int leftLDR = A0, rightLDR = A1;
-int IN1 = 5, IN2 = 6, IN3 = 9, IN4 = 10;
-int threshold = 500;
+const CODE = ` // Arduino Uno R3 light-following robot
+// Two motors on each L298N output channel
+// LDR analog outputs connected to A0 and A1
+
+const byte LEFT_LDR  = A0;
+const byte RIGHT_LDR = A1;
+
+const byte ENA = 5;  // Left motor speed (PWM)
+const byte IN1 = 8;
+const byte IN2 = 9;
+
+const byte ENB = 6;  // Right motor speed (PWM)
+const byte IN3 = 10;
+const byte IN4 = 11;
+
+const int MOTOR_SPEED = 70;   // Reduced speed: 80/255
+const int DEADBAND = 70;      // Increase if the robot jitters
+
+// With this setting, a reading below the threshold means light detected.
+// Change this after checking sensor readings in Serial Monitor.
+const int LIGHT_THRESHOLD = 200;
 
 void setup() {
-  pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
-  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
-}
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
 
-void drive(int a, int b, int c, int d) {
-  digitalWrite(IN1, a); digitalWrite(IN2, b);
-  digitalWrite(IN3, c); digitalWrite(IN4, d);
+  pinMode(ENB, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  Serial.begin(9600);
+  stopMotors();
 }
 
 void loop() {
-  int L = analogRead(leftLDR);
-  int R = analogRead(rightLDR);
+  int leftValue = analogRead(LEFT_LDR);
+  int rightValue = analogRead(RIGHT_LDR);
 
-  if (L > threshold && R > threshold) drive(1,0,1,0); // forward
-  else if (L > threshold)            drive(0,0,1,0); // turn left
-  else if (R > threshold)            drive(1,0,0,0); // turn right
-  else                               drive(0,0,0,0); // stop
+  Serial.print("Left: ");
+  Serial.print(leftValue);
+  Serial.print("  Right: ");
+  Serial.println(rightValue);
+
+  // Stop if neither sensor detects enough light.
+  bool leftSeesLight = leftValue < LIGHT_THRESHOLD;
+  bool rightSeesLight = rightValue < LIGHT_THRESHOLD;
+
+  if (!leftSeesLight && !rightSeesLight) {
+    stopMotors();
+  } else {
+    int difference = leftValue - rightValue;
+
+    // Lower reading means brighter light.
+    if (abs(difference) <= DEADBAND) {
+      moveForward();
+    } else if (difference < 0) {
+      turnLeft();
+    } else {
+      turnRight();
+    }
+  }
+
+  delay(30);
+}
+
+void moveForward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  analogWrite(ENA, MOTOR_SPEED);
+  analogWrite(ENB, MOTOR_SPEED);
+}
+
+void turnLeft() {
+  // Pivot left
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  analogWrite(ENA, MOTOR_SPEED);
+  analogWrite(ENB, MOTOR_SPEED);
+}
+
+void turnRight() {
+  // Pivot right
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  analogWrite(ENA, MOTOR_SPEED);
+  analogWrite(ENB, MOTOR_SPEED);
+}
+
+void stopMotors() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}                      p
 }`;
 
 function Index(): ReactNode {
